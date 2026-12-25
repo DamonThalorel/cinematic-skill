@@ -143,3 +143,41 @@ Open an issue or a pull request, or find me on X at [@exploraX_](https://x.com/e
 ## License
 
 [MIT License](LICENSE) · Copyright (c) 2026 exploraX
+
+
+## Distributed Tracing
+
+cinematic-skill uses OpenTelemetry for end-to-end traces.
+
+### Enable
+```yaml
+management:
+  tracing:
+    sampling:
+      probability: 0.1  # 10% in prod, 100% in dev
+  otlp:
+    tracing:
+      endpoint: http://jaeger:4317
+```
+
+### Manual Span
+```java
+@Autowired private Tracer tracer;
+
+public void processOrder(Order order) {
+    Span span = tracer.spanBuilder("process-order").startSpan();
+    try (Scope scope = span.makeCurrent()) {
+        span.setAttribute("order.id", order.getId());
+        // ... do work ...
+        span.addEvent("payment-processed");
+    } catch (Exception e) {
+        span.recordException(e);
+        span.setStatus(StatusCode.ERROR);
+    } finally {
+        span.end();
+    }
+}
+```
+
+### Trace UI
+Jaeger UI: http://jaeger:16686
